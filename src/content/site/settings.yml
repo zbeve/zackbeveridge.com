@@ -1,16 +1,20 @@
-intro: I take photos, make videos, design things and lately write code. Most of the time I’m outside surfing, skating or snowboarding. This is all of it in one place.
-heroImage: ''
-heroAlt: ''
+intro: >-
+  I take photos, make videos, design things and lately write code. Most of the
+  time I’m outside surfing, skating or snowboarding. This is all of it in one
+  place.
+heroImage: /src/assets/uploads/pxl-20261107-040904971-night.jpg
+heroAlt: Lee Pass Trailhead, Utah
 heroCredit: photo / me
 aboutHeading: Hi, I'm Zack
-aboutBody: |-
-  I used to shoot photos and video and design for clients. I have a background in IT, and these days I mostly mess around with code when I’m not in the water or on a board.
+aboutBody: >-
+  I used to shoot photos and video and design for clients. I have a background
+  in IT, and these days I mostly mess around with code when I’m not in the water
+  or on a board.
+
 
   If you want to see something in more detail or just talk, say hi.
-portrait: ''
-portraitAlt: ''
 email: zackbeveridge.biz@gmail.com
 instagram: https://www.instagram.com/back_zeveridge/
 github: https://github.com/zbeve
 linkedin: https://www.linkedin.com/in/zackbeveridge/
-accent: '#A259FF'
+accent: "#A259FF"
