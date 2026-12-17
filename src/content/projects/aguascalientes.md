@@ -5,6 +5,7 @@ date: 2026-04-22
 summary: Some shots from Aguascalientes, Mexico captured on a Fujifilm QuickSnap
 cover: /src/assets/uploads/000588710075.jpg
 coverAlt: Plaza de las Tres Centurias
+coverCaption: Plaza de las Tres Centurias
 wide: false
 gallery:
   - image: /src/assets/uploads/000588710067.jpg
