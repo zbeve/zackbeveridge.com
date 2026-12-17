@@ -1,0 +1,93 @@
+media:
+  input: src/assets/uploads
+  output: /src/assets/uploads
+  extensions: [jpg, jpeg, png, webp, avif]
+  rename: safe
+
+content:
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    subfolders: false
+    filename: '{fields.title}.md'
+    view:
+      fields: [title, type, date, draft]
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, type: string, required: true }
+      - name: type
+        type: select
+        required: true
+        options: { values: [photo, video, graphics, code] }
+      - { name: date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: summary, type: text }
+      - { name: cover, type: image, description: 'Use originals 2400–3000px on the long edge.' }
+      - { name: coverAlt, type: string, label: Cover alt text, description: 'Required when a cover is selected.' }
+      - { name: wide, type: boolean, label: Full-width tile on home, default: false }
+      - name: gallery
+        type: object
+        list: true
+        fields:
+          - { name: image, type: image, required: true, description: 'Use originals 2400–3000px on the long edge.' }
+          - { name: alt, type: string, required: true }
+          - { name: caption, type: string }
+          - { name: wide, type: boolean, label: Full width, default: false }
+      - name: video
+        type: object
+        description: 'A URL is required for video projects.'
+        fields:
+          - { name: url, type: string, label: YouTube or Vimeo URL }
+          - { name: duration, type: string, label: 'Length, e.g. 1:43' }
+      - name: links
+        type: object
+        list: true
+        fields:
+          - { name: label, type: string, required: true }
+          - { name: url, type: string, required: true }
+      - { name: draft, type: boolean, default: false }
+      - { name: body, type: rich-text, label: Write-up, options: { format: markdown, media: false } }
+
+  - name: shots
+    label: Out There
+    type: collection
+    path: src/content/shots
+    subfolders: false
+    filename: '{year}-{month}-{day}-{fields.alt}.md'
+    view:
+      fields: [alt, date, draft]
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: image, type: image, required: true, description: 'Use originals 2400–3000px on the long edge.' }
+      - { name: alt, type: string, required: true }
+      - { name: date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: draft, type: boolean, default: false }
+
+  - name: settings
+    label: Site settings
+    type: file
+    path: src/content/site/settings.yml
+    operations: { delete: false }
+    fields:
+      - { name: intro, type: text }
+      - { name: heroImage, type: image, description: 'Use originals 2400–3000px on the long edge.' }
+      - { name: heroAlt, type: string, description: 'Required when a hero image is selected.' }
+      - { name: heroCredit, type: string }
+      - { name: aboutHeading, type: string }
+      - { name: aboutBody, type: text }
+      - { name: portrait, type: image, description: 'Use originals 2400–3000px on the long edge.' }
+      - { name: portraitAlt, type: string, description: 'Required when a portrait is selected.' }
+      - { name: email, type: string }
+      - { name: instagram, type: string }
+      - { name: github, type: string }
+      - { name: linkedin, type: string }
+      - name: accent
+        type: select
+        options:
+          values:
+            - { value: '#A259FF', label: Electric purple }
+            - { value: '#B347FF', label: Hot violet }
+            - { value: '#8F5CFF', label: Blue-violet }
+            - { value: '#F2EFE6', label: Bone }
