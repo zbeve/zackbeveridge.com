@@ -5,8 +5,12 @@ const uploads = import.meta.glob<ImageMetadata>('/src/assets/uploads/**/*.{jpg,j
   eager: true, import: 'default',
 });
 
+const demoUploads = import.meta.env.MODE === 'demo'
+  ? import.meta.glob<ImageMetadata>('/fixtures/uploads/**/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' })
+  : {};
+
 export function imageFor(path: string, entry: string, field: string): ImageMetadata {
-  const image = uploads[path];
+  const image = uploads[path] ?? demoUploads[path];
   if (!image) throw new Error(`${entry}: ${field} references a missing upload (${path})`);
   return image;
 }

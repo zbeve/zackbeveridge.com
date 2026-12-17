@@ -11,9 +11,10 @@ const webUrl = z.url({ protocol: /^https?$/ });
 const list = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform(value => value ?? []);
 const siteLink = (fallback: string) => text.default(fallback).pipe(z.union([z.literal(''), webUrl]));
 const filenameId = ({ entry }: { entry: string }) => entry.replace(/\.(md|yml)$/, '');
+const contentRoot = import.meta.env.MODE === 'demo' ? './fixtures' : './src/content';
 
 const projects = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/projects', generateId: filenameId }),
+  loader: glob({ pattern: '*.md', base: `${contentRoot}/projects`, generateId: filenameId }),
   schema: z.object({
     title: requiredText,
     type: z.enum(['photo', 'video', 'graphics', 'code']),
@@ -37,12 +38,12 @@ const projects = defineCollection({
 });
 
 const shots = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/shots', generateId: filenameId }),
+  loader: glob({ pattern: '*.md', base: `${contentRoot}/shots`, generateId: filenameId }),
   schema: z.object({ image: requiredText, alt: requiredText, date, draft: flag }),
 });
 
 const site = defineCollection({
-  loader: glob({ pattern: 'settings.yml', base: './src/content/site', generateId: filenameId }),
+  loader: glob({ pattern: 'settings.yml', base: `${contentRoot}/site`, generateId: filenameId }),
   schema: z.object({
     intro: text,
     heroImage: text,

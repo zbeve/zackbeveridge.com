@@ -5,8 +5,12 @@
   "engines": { "node": "26.x" },
   "scripts": {
     "dev": "astro dev",
+    "dev:demo": "astro dev --mode demo",
     "build": "astro build",
-    "preview": "astro preview"
+    "build:demo": "astro build --mode demo --outDir dist-demo",
+    "preview": "astro preview",
+    "preview:demo": "astro preview --outDir dist-demo",
+    "test": "node --test"
   },
   "dependencies": {
     "astro": "^7.5.2",

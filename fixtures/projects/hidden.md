@@ -1,0 +1,6 @@
+---
+title: Hidden draft
+type: code
+date: 2026-12-01
+draft: true
+---
