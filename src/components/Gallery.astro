@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { imageFor } from '../lib/content';
+import { pairRows } from '../lib/rows';
+import Media from './Media.astro';
+interface Props { id: string; gallery: CollectionEntry<'projects'>['data']['gallery']; graphics: boolean }
+const { id, gallery, graphics } = Astro.props;
+const images = gallery.map((item, index) => ({ ...item, image: imageFor(item.image, id, `gallery[${index}].image`) }));
+const rows = pairRows(images, item => item.wide);
+---
+{rows.length > 0 && <section class:list={['gallery', { graphics }]} aria-label="Gallery">
+  {rows.map(row => <div class:list={['row', { pair: row.length === 2, tall: row.every(({ image }) => image.height > image.width) }]}>
+    {row.map(({ image, alt, caption }) => <figure>
+      <div class="visual"><Media {image} {alt} sizes={row.length === 2 ? '(max-width: 759px) 100vw, 50vw' : '100vw'} /></div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>)}
+  </div>)}
+</section>}
+<style>
+  .gallery { display: grid; gap: var(--edge); padding: 0 var(--edge); }
+  .row { display: grid; gap: var(--edge); }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .visual { background: var(--surface); }
+  .pair .visual { aspect-ratio: 4 / 3; }
+  .pair.tall .visual { aspect-ratio: 4 / 5; }
+  .pair :global(picture), .pair :global(img) { height: 100%; }
+  .pair :global(img) { object-fit: cover; }
+  .graphics .visual { aspect-ratio: auto; background: var(--bg); }
+  .graphics :global(img) { width: auto; height: auto; max-height: 90vh; margin-inline: auto; }
+  figcaption { margin: 12px 16px 8px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 759px) { .pair { grid-template-columns: 1fr; } }
+</style>

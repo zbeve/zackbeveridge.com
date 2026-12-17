@@ -1,0 +1,91 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Gallery from '../../components/Gallery.astro';
+import Media from '../../components/Media.astro';
+import { getProjects, getSettings, imageFor } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects.length > 1 ? projects[(index + 1) % projects.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+const { id, data } = project;
+const settings = await getSettings();
+const cover = data.cover && imageFor(data.cover, id, 'cover');
+const nextCover = next?.data.cover && imageFor(next.data.cover, next.id, 'cover');
+const galleryType = data.type === 'photo' || data.type === 'graphics';
+const { Content } = await render(project);
+---
+<Base title={`${data.title} / Zack Beveridge`} accent={settings.accent}>
+  <header><Nav /></header>
+  <main id="main" tabindex="-1">
+    <header class="project-header">
+      <a class="back" href="/#work">← all work</a>
+      <h1>{data.title}</h1>
+      <div class="details">
+        {data.summary && <p>{data.summary}</p>}
+        <dl>
+          <dt>type</dt><dd>{data.type}</dd>
+          <dt>year</dt><dd>{data.date.getUTCFullYear()}</dd>
+          {galleryType && <><dt>shots</dt><dd>{data.gallery.length}</dd></>}
+          {data.type === 'video' && data.video.duration && <><dt>length</dt><dd>{data.video.duration}</dd></>}
+        </dl>
+      </div>
+    </header>
+    {(cover || data.type === 'video') && <div class:list={['lead', data.type]}>
+      {cover && <Media image={cover} alt={data.coverAlt} priority />}
+      {data.type === 'video' && <a class="play" href={data.video.url} aria-label={`Play ${data.title}`}><span aria-hidden="true">▶</span></a>}
+    </div>}
+    {data.links.length > 0 && <ul class="links" aria-label="Project links">
+      {data.links.map(({ label, url }) => <li><a href={url}>{label} <span aria-hidden="true">↗</span></a></li>)}
+    </ul>}
+    <Gallery {id} gallery={data.gallery} graphics={data.type === 'graphics'} />
+    {project.body?.trim() && <div class="write-up"><Content /></div>}
+    {next && <a class="next" href={`/work/${encodeURIComponent(next.id)}/`}>
+      <div><span>next</span><h2>{next.data.title}</h2><span>{next.data.type}</span></div>
+      {nextCover && <div class="next-image"><Media image={nextCover} alt={next.data.coverAlt} sizes="(max-width: 759px) 45vw, 420px" /></div>}
+    </a>}
+  </main>
+  <Footer {...settings} />
+</Base>
+<style>
+  .project-header { padding: 96px var(--gutter) 64px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  h1 { font-size: var(--project-title); line-height: .88; margin: 16px 0 36px; }
+  .details { display: flex; align-items: start; justify-content: space-between; gap: 28px; }
+  .details p { color: var(--text-2); font-size: 22px; max-width: 620px; }
+  dl { display: grid; grid-template-columns: auto auto; gap: 4px 24px; font-size: 14px; margin-left: auto; }
+  dt { color: var(--muted); }
+  .lead { position: relative; margin: 0 var(--edge) var(--edge); background: var(--surface); aspect-ratio: 16 / 9; }
+  .lead.photo { aspect-ratio: 21 / 9; }
+  .lead :global(picture), .lead :global(img) { height: 100%; }
+  .lead :global(img) { object-fit: cover; }
+  .lead.graphics { aspect-ratio: auto; background: var(--bg); }
+  .lead.graphics :global(img) { width: auto; height: auto; max-height: 90vh; margin-inline: auto; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; }
+  .play span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgb(242 239 230 / .9); color: var(--bg); padding-left: 3px; }
+  .links { list-style: none; margin: 0; padding: 24px var(--gutter); display: grid; gap: 12px; }
+  .links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-transform: lowercase; font-size: 22px; text-decoration: none; }
+  .write-up { max-width: 680px; box-sizing: content-box; padding-inline: var(--gutter); margin-top: 96px; color: var(--text-2); font-size: 20px; overflow-wrap: anywhere; }
+  .write-up :global(p + p) { margin-top: 1em; }
+  .write-up :global(pre) { overflow-x: auto; }
+  .next { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 160px; padding: 32px var(--gutter) 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .next h2 { font-size: clamp(28px, 5vw, 72px); margin: 8px 0; }
+  .next span { color: var(--muted); font-size: 14px; }
+  .next-image { width: min(420px, 45%); flex: none; aspect-ratio: 4 / 3; }
+  .next-image :global(picture), .next-image :global(img) { height: 100%; }
+  .next-image :global(img) { object-fit: cover; }
+  @media (max-width: 759px) {
+    .details { flex-direction: column; }
+    dl { margin-left: 0; }
+    .next { margin-top: var(--section); }
+  }
+</style>
