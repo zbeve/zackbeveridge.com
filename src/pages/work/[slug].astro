@@ -21,6 +21,8 @@ const { project, next } = Astro.props;
 const { id, data } = project;
 const settings = await getSettings();
 const cover = data.cover && imageFor(data.cover, id, 'cover');
+const uncropped = !!cover && (data.type === 'graphics' || (data.type !== 'video' && cover.height >= cover.width));
+const coverSizes = uncropped && cover ? `min(100vw - 16px, ${90 * cover.width / cover.height}vh, ${Math.min(cover.width, 1200)}px)` : '100vw';
 const nextCover = next?.data.cover && imageFor(next.data.cover, next.id, 'cover');
 const galleryType = data.type === 'photo' || data.type === 'graphics';
 const { Content } = await render(project);
@@ -41,11 +43,14 @@ const { Content } = await render(project);
         </dl>
       </div>
     </header>
-    {(cover || data.type === 'video') && <div class:list={['lead', data.type]}>
-      {cover && <Media image={cover} alt={data.coverAlt} priority />}
-      {data.type === 'video' && <a class="play" href={data.video.url} data-embed={videoEmbed(data.video.url)} data-title={data.title}
-        aria-label={`Play ${data.title}`}><span aria-hidden="true">▶</span></a>}
-    </div>}
+    {(cover || data.type === 'video') && <figure class="lead-figure">
+      <div class:list={['lead', data.type, { uncropped }]}>
+        {cover && <Media image={cover} alt={data.coverAlt} sizes={coverSizes} priority />}
+        {data.type === 'video' && <a class="play" href={data.video.url} data-embed={videoEmbed(data.video.url)} data-title={data.title}
+          aria-label={`Play ${data.title}`}><span aria-hidden="true">▶</span></a>}
+      </div>
+      {cover && data.coverCaption && <figcaption>{data.coverCaption}</figcaption>}
+    </figure>}
     {data.links.length > 0 && <ul class="links" aria-label="Project links">
       {data.links.map(({ label, url }) => <li><a href={url}>{label} <span aria-hidden="true">↗</span></a></li>)}
     </ul>}
@@ -80,12 +85,14 @@ const { Content } = await render(project);
   .details p { color: var(--text-2); font-size: 22px; max-width: 620px; }
   dl { display: grid; grid-template-columns: auto auto; gap: 4px 24px; font-size: 14px; margin-left: auto; }
   dt { color: var(--muted); }
-  .lead { position: relative; margin: 0 var(--edge) var(--edge); background: var(--surface); aspect-ratio: 16 / 9; }
+  .lead-figure { margin: 0 var(--edge) var(--edge); }
+  figcaption { margin: 12px 16px 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+  .lead { position: relative; background: var(--surface); aspect-ratio: 16 / 9; }
   .lead.photo { aspect-ratio: 21 / 9; }
-  .lead :global(picture), .lead :global(img) { height: 100%; }
-  .lead :global(img) { object-fit: cover; }
-  .lead.graphics { aspect-ratio: auto; background: var(--bg); }
-  .lead.graphics :global(img) { width: auto; height: auto; max-height: 90vh; margin-inline: auto; }
+  .lead:not(.uncropped) :global(picture), .lead:not(.uncropped) :global(img) { height: 100%; }
+  .lead:not(.uncropped) :global(img) { object-fit: cover; }
+  .lead.uncropped { aspect-ratio: auto; background: var(--bg); }
+  .lead.uncropped :global(img) { width: auto; height: auto; max-height: 90vh; margin-inline: auto; }
   .lead :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .play { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; }
   .play span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgb(242 239 230 / .9); color: var(--bg); padding-left: 3px; }

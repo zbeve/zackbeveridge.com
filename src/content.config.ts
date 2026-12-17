@@ -22,6 +22,7 @@ const projects = defineCollection({
     summary: text,
     cover: text,
     coverAlt: text,
+    coverCaption: text,
     wide: flag,
     gallery: list(z.object({ image: requiredText, alt: requiredText, caption: text, wide: flag })),
     video: z.object({ url: text, duration: text }).nullish().transform(value => value ?? { url: '', duration: '' }),

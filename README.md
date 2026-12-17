@@ -21,7 +21,7 @@ The demo uses illustrations and sample links from [fixtures](./fixtures/). Don't
 
 1. Go to [Pages CMS](https://app.pagescms.org/), sign in with GitHub, and allow the Pages CMS GitHub app to access `zbeve/zackbeveridge.com`. Open the repository on the `main` branch.
 2. Choose **Projects → New entry**. Enter the title, pick `photo`, `video`, `graphics` or `code`, and set the date. Newer dates appear first. The filename generated from the title is the URL slug; renaming the file changes the URL.
-3. Add a short first-person summary if you have one. To add a cover, select or upload one and enter its **Cover alt text**. Leave both blank for a text-only tile. Turn on **Full-width tile on home** to feature it across the grid.
+3. Add a short first-person summary if you have one. To add a cover, select or upload one and enter its **Cover alt text**. Add an optional **Cover caption** to show text beneath it on the project page, without adding it to the gallery. Leave the cover blank for a text-only tile. Turn on **Full-width tile on home** to feature it across the grid.
 4. Add gallery images with alt text and optional captions, or select **Full width** for individual images. For a video project, paste its YouTube or Vimeo URL; the duration is optional. For code, add labeled repository or demo links if available.
 5. Add an optional **Write-up**. The editor saves Markdown below the front matter, not HTML. Use the cover or gallery fields for images instead of embedding images in the write-up.
 6. Save the entry. Keep **Draft** enabled to exclude it from the site. Once Vercel is connected, every save on `main` triggers a deploy. If it fails, check the build log for the entry and field.
@@ -40,6 +40,7 @@ date: '2026-12-16'
 summary: I spent a few mornings shooting on the coast.
 cover: /src/assets/uploads/winter-coast.jpg
 coverAlt: Pale morning light breaking over a rocky beach
+coverCaption: the coast just after sunrise
 ---
 
 Optional longer write-up goes here.

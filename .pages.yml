@@ -25,6 +25,7 @@ content:
       - { name: summary, type: text }
       - { name: cover, type: image, description: 'Use originals 2400–3000px on the long edge.' }
       - { name: coverAlt, type: string, label: Cover alt text, description: 'Required when a cover is selected.' }
+      - { name: coverCaption, type: string, label: Cover caption, description: 'Optional text shown below the cover on the project page.' }
       - { name: wide, type: boolean, label: Full-width tile on home, default: false }
       - name: gallery
         type: object
