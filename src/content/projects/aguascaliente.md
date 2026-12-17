@@ -1,8 +1,8 @@
 ---
-title: Aguascaliente
+title: Aguascalientes
 type: photo
 date: 2026-04-22
-summary: Some shots from Aguascaliente, Mexico captured on a Fujifilm QuickSnap
+summary: Some shots from Aguascalientes, Mexico captured on a Fujifilm QuickSnap
 cover: /src/assets/uploads/000588710075.jpg
 coverAlt: lads crossing train tracks
 wide: false
