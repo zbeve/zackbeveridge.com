@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Media from './Media.astro';
+import { imageFor } from '../lib/content';
+import { pairRows } from '../lib/rows';
+interface Props { projects: CollectionEntry<'projects'>[] }
+const { projects } = Astro.props;
+let firstPair = true;
+const tiles = pairRows(projects, ({ data }) => data.wide).flatMap(row => {
+  const shape = row.length === 1 ? 'full' : firstPair ? 'tall' : 'half';
+  if (row.length === 2) firstPair = false;
+  return row.map(project => ({ project, shape }));
+});
+---
+<section id="work" aria-labelledby="work-title">
+  <header><h2 id="work-title">Work</h2></header>
+  {tiles.length === 0 ? <p>nothing here yet.</p> :
+    <div class="tiles">
+      {tiles.map(({ project: { id, data }, shape }) =>
+        <a class:list={['tile', shape, { wide: data.wide }]} href={`/work/${encodeURIComponent(id)}/`} data-type={data.type}>
+          <div class="visual">
+            {data.cover ? <Media image={imageFor(data.cover, id, 'cover')} alt={data.coverAlt}
+              sizes={shape === 'full' ? '100vw' : '(max-width: 759px) 100vw, 50vw'} /> :
+              <div class="panel">{data.summary}</div>}
+            {data.type === 'video' && <span class="duration"><span aria-hidden="true">▶</span>{data.video.duration && ` ${data.video.duration}`}</span>}
+          </div>
+          <div class="caption"><h3>{data.title}</h3><span>{data.type}</span></div>
+        </a>
+      )}
+    </div>
+  }
+</section>
+<style>
+  section { margin-top: var(--section); }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 0 var(--gutter) 20px; }
+  p { padding: 0 var(--gutter); color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px var(--edge); padding: 0 var(--edge); }
+  .tile { grid-column: span 6; min-width: 0; text-decoration: none; }
+  .tile:hover { opacity: 1; }
+  .tile:hover .caption { opacity: .7; }
+  .tile.full { grid-column: 1 / -1; }
+  .visual { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background: var(--surface); }
+  .full .visual { aspect-ratio: 21 / 9; }
+  .tall .visual { aspect-ratio: 4 / 5; }
+  .visual :global(picture), .visual :global(img) { height: 100%; }
+  .visual :global(img) { object-fit: cover; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .visual :global(img) { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+    .tile:hover :global(img) { transform: scale(1.03); }
+  }
+  .panel { height: 100%; display: flex; align-items: center; padding: clamp(20px, 5vw, 40px); background: var(--panel); color: var(--muted); font: 15px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; overflow-wrap: anywhere; }
+  .caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 0 16px; color: var(--muted); font-size: 14px; }
+  h3 { color: var(--text); font-size: 18px; letter-spacing: .01em; }
+  .duration { position: absolute; left: 16px; bottom: 16px; border-radius: 999px; padding: 8px 14px; background: rgba(14,15,13,.55); font-size: 14px; }
+  @media (max-width: 759px) {
+    .tile { grid-column: 1 / -1; }
+    .tile:not(.wide) .visual { aspect-ratio: 4 / 3; }
+  }
+</style>

@@ -1,5 +1,77 @@
-<!doctype html>
-<html lang="en">
-  <head><meta charset="utf-8" /><title>Zack Beveridge</title></head>
-  <body><main><h1>Zack Beveridge</h1></main></body>
-</html>
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import Media from '../components/Media.astro';
+import { getProjects, getSettings, getShots, imageFor } from '../lib/content';
+
+const [settings, projects, shots] = await Promise.all([getSettings(), getProjects(), getShots()]);
+const hero = settings.heroImage && imageFor(settings.heroImage, 'settings', 'heroImage');
+const portrait = settings.portrait && imageFor(settings.portrait, 'settings', 'portrait');
+const outside = shots.slice(0, 12).map(({ id, data }) => ({ ...data, image: imageFor(data.image, id, 'image') }));
+---
+<Base accent={settings.accent}>
+  <header class="hero">
+    {hero && <div class="hero-image"><Media image={hero} alt={settings.heroAlt} priority /></div>}
+    <Nav home outside={outside.length > 0} about={!!settings.aboutBody} />
+    <div class="hero-title"><h1>Zack Beveridge</h1>{hero && <span>{settings.heroCredit}</span>}</div>
+  </header>
+  <main id="main" tabindex="-1">
+    {settings.intro && <div class="intro"><p>{settings.intro}</p></div>}
+    <WorkGrid {projects} />
+    {outside.length > 0 && <section id="outside" aria-labelledby="outside-title">
+      <header><h2 id="outside-title">Out there</h2><p>surf, skate, snow. new stuff shows up here first.</p></header>
+      <div class="strip" role="region" tabindex="0" aria-label="Out there photos">
+        {outside.map(({ image, alt }) => <div class="shot" style={`--ratio: ${image.width / image.height}`}>
+          <Media {image} {alt} sizes={`(max-width: 759px) ${Math.ceil(420 * image.width / image.height)}px, ${Math.ceil(640 * image.width / image.height)}px`} />
+        </div>)}
+      </div>
+    </section>}
+    {settings.aboutBody && <section id="about" class:list={[{ 'has-portrait': portrait }]} aria-labelledby="about-title">
+      {portrait && <div class="portrait"><Media image={portrait} alt={settings.portraitAlt} sizes="(max-width: 759px) 100vw, 50vw" /></div>}
+      <div class="about-copy">
+        <h2 id="about-title">{settings.aboutHeading}</h2>
+        {settings.aboutBody.split(/\r?\n\s*\r?\n/).map(paragraph => <p>{paragraph}</p>)}
+      </div>
+    </section>}
+  </main>
+  <Footer home {...settings} />
+</Base>
+<style>
+  .hero { height: clamp(760px, 100vh, 1000px); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-image, .hero-image::after { position: absolute; inset: 0; z-index: -1; }
+  .hero-image { background: var(--surface); }
+  .hero-image::after { content: ''; z-index: 0; background: linear-gradient(180deg, rgba(14,15,13,.45) 0%, rgba(14,15,13,0) 16%, rgba(14,15,13,0) 58%, rgba(14,15,13,.8) 100%); }
+  .hero-image :global(picture), .hero-image :global(img) { height: 100%; }
+  .hero-image :global(img) { object-fit: cover; object-position: 50% 40%; }
+  .hero-title { padding: var(--gutter); display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+  h1 { font-size: 6vw; line-height: .9; letter-spacing: -.02em; }
+  .hero-title span { color: var(--text-2); font-size: 14px; }
+  .intro { padding: 120px var(--gutter) 0; }
+  .intro p { font-size: 36px; line-height: 1.3; max-width: 940px; }
+  section { margin-top: var(--section); }
+  #outside header { padding: 0 var(--gutter) 20px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; }
+  #outside header p { color: var(--muted); font-size: 15px; }
+  .strip { --strip-height: 640px; display: flex; gap: var(--edge); overflow-x: auto; scrollbar-width: none; padding: 0 var(--edge); }
+  .strip:focus-visible { outline-offset: -3px; }
+  .shot { flex: none; height: var(--strip-height); aspect-ratio: var(--ratio); background: var(--surface); }
+  .shot :global(img) { height: var(--strip-height); object-fit: contain; }
+  #about { display: grid; align-items: end; gap: var(--edge); }
+  #about.has-portrait { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: var(--edge); }
+  .portrait { aspect-ratio: 4 / 5; background: var(--surface); }
+  .portrait :global(picture), .portrait :global(img) { height: 100%; }
+  .portrait :global(img) { object-fit: cover; object-position: 50% 30%; }
+  .about-copy { padding: 0 var(--gutter); box-sizing: content-box; max-width: 680px; }
+  .has-portrait .about-copy { padding: var(--gutter); max-width: 520px; }
+  .about-copy p { margin-top: 20px; color: var(--text-2); font-size: 20px; line-height: 1.55; }
+  @media (max-width: 759px) {
+    h1 { font-size: 11vw; }
+    .hero-title { flex-wrap: wrap; }
+    .hero-title span { margin-left: auto; }
+    .intro { padding-top: var(--section); }
+    .intro p { font-size: 24px; }
+    .strip { --strip-height: 420px; }
+    #about.has-portrait { grid-template-columns: 1fr; }
+  }
+</style>
