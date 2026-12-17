@@ -1,0 +1,18 @@
+---
+import Nav from '../components/Nav.astro';
+import Base from '../layouts/Base.astro';
+import { getSettings } from '../lib/content';
+const { accent } = await getSettings();
+---
+<Base title="Not here / Zack Beveridge" {accent}>
+  <header><Nav /></header>
+  <main id="main" tabindex="-1">
+    <h1>Not here</h1>
+    <p><a href="/#work">← back to the work</a></p>
+  </main>
+</Base>
+<style>
+  main { padding: 96px var(--gutter); }
+  h1 { font-size: var(--project-title); line-height: .88; }
+  a { color: var(--muted); display: inline-flex; align-items: center; min-height: 44px; margin-top: 24px; }
+</style>

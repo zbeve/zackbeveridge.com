@@ -7,6 +7,7 @@ import Footer from '../../components/Footer.astro';
 import Gallery from '../../components/Gallery.astro';
 import Media from '../../components/Media.astro';
 import { getProjects, getSettings, imageFor } from '../../lib/content';
+import { videoEmbed } from '../../lib/video';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -42,7 +43,8 @@ const { Content } = await render(project);
     </header>
     {(cover || data.type === 'video') && <div class:list={['lead', data.type]}>
       {cover && <Media image={cover} alt={data.coverAlt} priority />}
-      {data.type === 'video' && <a class="play" href={data.video.url} aria-label={`Play ${data.title}`}><span aria-hidden="true">▶</span></a>}
+      {data.type === 'video' && <a class="play" href={data.video.url} data-embed={videoEmbed(data.video.url)} data-title={data.title}
+        aria-label={`Play ${data.title}`}><span aria-hidden="true">▶</span></a>}
     </div>}
     {data.links.length > 0 && <ul class="links" aria-label="Project links">
       {data.links.map(({ label, url }) => <li><a href={url}>{label} <span aria-hidden="true">↗</span></a></li>)}
@@ -56,6 +58,20 @@ const { Content } = await render(project);
   </main>
   <Footer {...settings} />
 </Base>
+<script>
+  const play = document.querySelector<HTMLAnchorElement>('a[data-embed]');
+  play?.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !play.dataset.embed) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = play.dataset.embed;
+    frame.title = play.dataset.title || 'Project video';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    play.parentElement?.replaceChildren(frame);
+    frame.focus();
+  });
+</script>
 <style>
   .project-header { padding: 96px var(--gutter) 64px; }
   .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: 15px; }
@@ -70,6 +86,7 @@ const { Content } = await render(project);
   .lead :global(img) { object-fit: cover; }
   .lead.graphics { aspect-ratio: auto; background: var(--bg); }
   .lead.graphics :global(img) { width: auto; height: auto; max-height: 90vh; margin-inline: auto; }
+  .lead :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .play { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; }
   .play span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgb(242 239 230 / .9); color: var(--bg); padding-left: 3px; }
   .links { list-style: none; margin: 0; padding: 24px var(--gutter); display: grid; gap: 12px; }

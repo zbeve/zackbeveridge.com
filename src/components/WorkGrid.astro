@@ -5,6 +5,7 @@ import { imageFor } from '../lib/content';
 import { pairRows } from '../lib/rows';
 interface Props { projects: CollectionEntry<'projects'>[] }
 const { projects } = Astro.props;
+const types = (['photo', 'video', 'graphics', 'code'] as const).filter(type => projects.some(({ data }) => data.type === type));
 let firstPair = true;
 const tiles = pairRows(projects, ({ data }) => data.wide).flatMap(row => {
   const shape = row.length === 1 ? 'full' : firstPair ? 'tall' : 'half';
@@ -13,7 +14,12 @@ const tiles = pairRows(projects, ({ data }) => data.wide).flatMap(row => {
 });
 ---
 <section id="work" aria-labelledby="work-title">
-  <header><h2 id="work-title">Work</h2></header>
+  <header>
+    <h2 id="work-title">Work</h2>
+    {types.length > 1 && <div class="filters" role="group" aria-label="Filter work by type" hidden>
+      {['all', ...types].map(type => <button type="button" aria-pressed={type === 'all'} value={type}>{type}</button>)}
+    </div>}
+  </header>
   {tiles.length === 0 ? <p>nothing here yet.</p> :
     <div class="tiles">
       {tiles.map(({ project: { id, data }, shape }) =>
@@ -30,6 +36,32 @@ const tiles = pairRows(projects, ({ data }) => data.wide).flatMap(row => {
     </div>
   }
 </section>
+<script>
+  const work = document.querySelector('#work');
+  const filters = work?.querySelector<HTMLElement>('.filters');
+  const grid = work?.querySelector('.tiles');
+  if (filters && grid) {
+    const buttons = Array.from(filters.querySelectorAll('button'));
+    const tiles = grid.querySelectorAll<HTMLAnchorElement>('.tile');
+    const restore = () => {
+      const value = new URLSearchParams(location.search).get('type');
+      const type = buttons.find(button => button.value === value)?.value ?? 'all';
+      grid.classList.toggle('filtered', type !== 'all');
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.value === type)));
+      tiles.forEach(tile => { tile.hidden = type !== 'all' && tile.dataset.type !== type; });
+    };
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const url = new URL(location.href);
+      if (button.value === 'all') url.searchParams.delete('type');
+      else url.searchParams.set('type', button.value);
+      if (url.href !== location.href) history.pushState(null, '', url);
+      restore();
+    }));
+    window.addEventListener('popstate', restore);
+    restore();
+    filters.hidden = false;
+  }
+</script>
 <style>
   section { margin-top: var(--section); }
   header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 0 var(--gutter) 20px; }
@@ -52,8 +84,13 @@ const tiles = pairRows(projects, ({ data }) => data.wide).flatMap(row => {
   .caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 0 16px; color: var(--muted); font-size: 14px; }
   h3 { color: var(--text); font-size: 18px; letter-spacing: .01em; }
   .duration { position: absolute; left: 16px; bottom: 16px; border-radius: 999px; padding: 8px 14px; background: rgba(14,15,13,.55); font-size: 14px; }
+  .filters { display: flex; flex-wrap: wrap; column-gap: 12px; }
+  button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 3px; cursor: pointer; }
+  button[aria-pressed='true'] { color: var(--text); text-decoration: underline var(--accent) 2px; text-underline-offset: 6px; }
+  .filtered .tile { grid-column: span 6; }
+  .filtered .visual { aspect-ratio: 4 / 3; }
   @media (max-width: 759px) {
-    .tile { grid-column: 1 / -1; }
-    .tile:not(.wide) .visual { aspect-ratio: 4 / 3; }
+    .tiles .tile { grid-column: 1 / -1; }
+    .tiles:not(.filtered) .tile:not(.wide) .visual { aspect-ratio: 4 / 3; }
   }
 </style>
