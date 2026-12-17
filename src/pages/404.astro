@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import { getSettings } from '../lib/content';
 const { accent } = await getSettings();
 ---
-<Base title="Not here / Zack Beveridge" {accent}>
+<Base title="Not here / Zack Beveridge" {accent} noindex>
   <header><Nav /></header>
   <main id="main" tabindex="-1">
     <h1>Not here</h1>

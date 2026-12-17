@@ -11,7 +11,7 @@ const hero = settings.heroImage && imageFor(settings.heroImage, 'settings', 'her
 const portrait = settings.portrait && imageFor(settings.portrait, 'settings', 'portrait');
 const outside = shots.slice(0, 12).map(({ id, data }) => ({ ...data, image: imageFor(data.image, id, 'image') }));
 ---
-<Base accent={settings.accent}>
+<Base accent={settings.accent} description={settings.intro} image={hero} imageAlt={settings.heroAlt}>
   <header class="hero">
     {hero && <div class="hero-image"><Media image={hero} alt={settings.heroAlt} priority /></div>}
     <Nav home outside={outside.length > 0} about={!!settings.aboutBody} />

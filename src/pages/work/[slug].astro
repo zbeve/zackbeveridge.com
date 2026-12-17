@@ -25,7 +25,7 @@ const nextCover = next?.data.cover && imageFor(next.data.cover, next.id, 'cover'
 const galleryType = data.type === 'photo' || data.type === 'graphics';
 const { Content } = await render(project);
 ---
-<Base title={`${data.title} / Zack Beveridge`} accent={settings.accent}>
+<Base title={`${data.title} / Zack Beveridge`} accent={settings.accent} description={data.summary} image={cover} imageAlt={data.coverAlt}>
   <header><Nav /></header>
   <main id="main" tabindex="-1">
     <header class="project-header">
