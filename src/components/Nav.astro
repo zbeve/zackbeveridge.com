@@ -1,0 +1,22 @@
+---
+interface Props { home?: boolean; outside?: boolean; about?: boolean }
+const { home = false, outside = false, about = false } = Astro.props;
+---
+<nav aria-label="Main navigation" class:list={{ home }}>
+  <a class="logo" href="/" aria-label="Zack Beveridge home">ZB</a>
+  <div>
+    <a href={home ? '#work' : '/#work'}>work</a>
+    {outside && <a href="#outside">out there</a>}
+    {(!home || about) && <a href={home ? '#about' : '/#about'}>about</a>}
+    <a class="contact" href={home ? '#contact' : '/#contact'}>say hi</a>
+  </div>
+</nav>
+<style>
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 24px var(--gutter); gap: 12px; font-size: 15px; }
+  div { display: flex; flex-wrap: wrap; justify-content: end; column-gap: 32px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; }
+  .logo { font: 400 20px/1 var(--display); min-width: 44px; }
+  nav:not(.home) .contact { color: var(--accent); }
+  .home a:focus-visible { outline-color: var(--text); }
+  @media (max-width: 759px) { div { column-gap: 16px; } }
+</style>

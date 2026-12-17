@@ -1,0 +1,27 @@
+---
+interface Props { home?: boolean; email: string; instagram: string; github: string; linkedin: string }
+const { home = false, email, instagram, github, linkedin } = Astro.props;
+const socials = Object.entries({ instagram, github, linkedin }).filter(([, url]) => url);
+---
+<footer id={home ? 'contact' : undefined}>
+  {home && <>
+    <h2>Say hi</h2>
+    <a class="address" href={`mailto:${email}`}>{email}</a>
+    {socials.length > 0 && <div class="socials">{socials.map(([label, url]) => <a href={url}>{label}</a>)}</div>}
+  </>}
+  <div class="bottom">
+    <span>© {new Date().getUTCFullYear()} Zack Beveridge</span>
+    {home ? <span>made with astro</span> : <div class="socials">
+      <a href={`mailto:${email}`}>email</a>
+      {socials.map(([label, url]) => <a href={url}>{label}</a>)}
+    </div>}
+  </div>
+</footer>
+<style>
+  footer { padding: 0 var(--gutter) 24px; margin-top: var(--section); }
+  .address { display: inline-flex; margin-top: 16px; color: var(--accent); font-size: clamp(21px, 6vw, 36px); overflow-wrap: anywhere; }
+  .socials, .bottom { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; }
+  .bottom { justify-content: space-between; color: var(--muted); font-size: 13px; }
+  h2 ~ .bottom { margin-top: 64px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+</style>
