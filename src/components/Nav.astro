@@ -3,11 +3,11 @@ interface Props { home?: boolean; outside?: boolean; about?: boolean }
 const { home = false, outside = false, about = false } = Astro.props;
 ---
 <nav aria-label="Main navigation" class:list={{ home }}>
-  <a class="logo" href="/" aria-label="Zack Beveridge home">ZB</a>
+  <a class="logo" href="/" aria-label="ZB, Zack Beveridge home">ZB</a>
   <div>
     <a href={home ? '#work' : '/#work'}>work</a>
     {outside && <a href="#outside">out there</a>}
-    {(!home || about) && <a href={home ? '#about' : '/#about'}>about</a>}
+    {about && <a href={home ? '#about' : '/#about'}>about</a>}
     <a class="contact" href={home ? '#contact' : '/#contact'}>say hi</a>
   </div>
 </nav>
