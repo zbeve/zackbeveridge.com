@@ -17,6 +17,11 @@
 /.next/
 /out/
 
+# Astro
+/.astro/
+/dist/
+/dist-demo/
+
 # production
 /build
 
