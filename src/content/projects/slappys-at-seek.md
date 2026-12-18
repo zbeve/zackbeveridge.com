@@ -2,7 +2,9 @@
 title: Slappys at SEEK
 type: photo
 date: 2025-08-30
-summary: Some curb slaps at SEEK skate camp in Sandy, Oregon
+summary: >-
+  Some curb slaps at SEEK skate camp in Sandy, Oregon. Captured on Canon 6D Mk
+  II
 cover: /src/assets/uploads/img-7161.jpg
 coverAlt: sid hits the 5-0
 coverCaption: sid hits the 5-0
