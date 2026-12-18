@@ -21,8 +21,8 @@ The demo uses illustrations and sample links from [fixtures](./fixtures/). Don't
 
 1. Go to [Pages CMS](https://app.pagescms.org/), sign in with GitHub, and allow the Pages CMS GitHub app to access `zbeve/zackbeveridge.com`. Open the repository on the `main` branch.
 2. Choose **Projects → New entry**. Enter the title, pick `photo`, `video`, `graphics` or `code`, and set the date. Newer dates appear first. The filename generated from the title is the URL slug; renaming the file changes the URL.
-3. Add a short first-person summary if you have one. To add a cover, select or upload one and enter its **Cover alt text**. Add an optional **Cover caption** to show text beneath it on the project page, without adding it to the gallery. Leave the cover blank for a text-only tile. Turn on **Full-width tile on home** to feature it across the grid.
-4. Add gallery images with alt text and optional captions, or select **Full width** for individual images. For a video project, paste its YouTube or Vimeo URL; the duration is optional. For code, add labeled repository or demo links if available.
+3. Add a short first-person summary if you have one. Select a cover and enter its **Cover alt text** and optional **Cover caption**, or leave the cover blank for a text-only tile. On photo projects the cover automatically appears first in the gallery and counts as a shot. No need to add it again. **Full-width tile on home** only affects the homepage.
+4. Add gallery images with alt text and optional captions. Photos appear two per row on desktop, with any unpaired photo on the left. Select **Full width** on a gallery image to give it its own full row. For a video project, paste its YouTube or Vimeo URL; the duration is optional. For code, add labeled repository or demo links if available.
 5. Add an optional **Write-up**. The editor saves Markdown below the front matter, not HTML. Use the cover or gallery fields for images instead of embedding images in the write-up.
 6. Save the entry. Keep **Draft** enabled to exclude it from the site. Once Vercel is connected, every save on `main` triggers a deploy. If it fails, check the build log for the entry and field.
 
