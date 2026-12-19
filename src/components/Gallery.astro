@@ -11,14 +11,13 @@ interface Props {
 const { images, type } = Astro.props;
 const rows = pairRows(images, item => item.wide);
 ---
-{rows.length > 0 && <section class:list={['gallery', { graphics: type === 'graphics' }]} aria-label="Gallery">
+{rows.length > 0 && <section class="gallery" aria-label="Gallery">
   {rows.map(row => {
-    const split = row.length === 2 || (type === 'photo' && !row[0].wide);
-    const tall = row.every(({ image }) => image.height > image.width);
-    return <div class:list={['row', { split, tall }]}>
+    const split = !row[0].wide;
+    return <div class:list={['row', { split }]}>
       {row.map(item => <figure>
-        <div class="visual"><Media image={item.image} alt={item.alt} priority={type === 'photo' && item === images[0]}
-          sizes={split ? '(max-width: 759px) 100vw, 50vw' : '100vw'} /></div>
+        <Media image={item.image} alt={item.alt} priority={(type === 'photo' || type === 'graphics') && item === images[0]}
+          sizes={split ? '(max-width: 759px) 100vw, 50vw' : '100vw'} />
         {item.caption && <figcaption>{item.caption}</figcaption>}
       </figure>)}
     </div>;
@@ -28,13 +27,7 @@ const rows = pairRows(images, item => item.wide);
   .gallery { display: grid; gap: var(--edge); padding: 0 var(--edge); }
   .row { display: grid; gap: var(--edge); }
   .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .visual { background: var(--surface); }
-  .split .visual { aspect-ratio: 4 / 3; }
-  .split.tall .visual { aspect-ratio: 4 / 5; }
-  .split :global(picture), .split :global(img) { height: 100%; }
-  .split :global(img) { object-fit: cover; }
-  .graphics .visual { aspect-ratio: auto; background: var(--bg); }
-  .graphics :global(img) { width: auto; height: auto; max-height: 90vh; margin-inline: auto; }
-  figcaption { margin: 12px 16px 8px; color: var(--muted); font-size: 14px; }
+  figure { min-width: 0; }
+  figcaption { margin: 12px 16px 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
   @media (max-width: 759px) { .split { grid-template-columns: 1fr; } }
 </style>

@@ -23,7 +23,7 @@ content:
         options: { values: [photo, video, graphics, code] }
       - { name: date, type: date, required: true, options: { format: yyyy-MM-dd } }
       - { name: summary, type: text }
-      - { name: cover, type: image, description: 'First shot in photo galleries. No need to add it twice. Use originals 2400–3000px on the long edge.' }
+      - { name: cover, type: image, description: 'First shot in photo and graphics galleries. No need to add it twice. Use originals 2400–3000px on the long edge.' }
       - { name: coverAlt, type: string, label: Cover alt text, description: 'Required when a cover is selected.' }
       - { name: coverCaption, type: string, label: Cover caption, description: 'Optional text shown below the cover on the project page.' }
       - { name: wide, type: boolean, label: Full-width tile on home, default: false }
