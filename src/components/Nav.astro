@@ -16,7 +16,7 @@ const { home = false, outside = false, about = false } = Astro.props;
   div { display: flex; flex-wrap: wrap; justify-content: end; column-gap: 32px; }
   a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; }
   .logo { font: 400 20px/1 var(--display); min-width: 44px; }
-  nav:not(.home) .contact { color: var(--accent); }
+  .contact { color: var(--accent); }
   .home a:focus-visible { outline-color: var(--text); }
   @media (max-width: 759px) { div { column-gap: 16px; } }
 </style>
